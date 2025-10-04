@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Who is the Imposter? - Nepali Edition</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f0f0f0;
+      text-align: center;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .game-container {
+      background: white;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .instructions {
+      background: #fff3cd;
+      padding: 20px;
+      border-radius: 5px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    .player-turn {
+      font-size: 32px;
+      font-weight: bold;
+      color: #333;
+      margin: 30px 0;
+    }
+
+    .word-reveal {
+      font-size: 48px;
+      font-weight: bold;
+      color: #4CAF50;
+      margin: 40px 0;
+      min-height: 60px;
+    }
+
+    .imposter-reveal {
+      font-size: 48px;
+      font-weight: bold;
+      color: #f44336;
+      margin: 40px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .instruction-text {
+      font-size: 18px;
+      color: #666;
+      margin: 20px 0;
+    }
+
+    .new-game-btn {
+      background: #2196F3;
+      font-size: 20px;
+      padding: 20px 50px;
+    }
+
+    .new-game-btn:hover {
+      background: #0b7dda;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🕵️ Who is the Imposter? 🇳🇵</h1>
+
+  <div class="game-container">
+    <div class="start-screen" id="startScreen">
+      <div class="instructions">
+        <h3>How to Play:</h3>
+        <ol>
+          <li>Each player clicks to see their word</li>
+          <li>5 players will see the SAME word</li>
+          <li>1 player will see "IMPOSTER"</li>
+          <li>Word shows for 3 seconds, then pass device</li>
+          <li>After all 6 players see their word, discuss and vote!</li>
+          <li>Find who the imposter is!</li>
+        </ol>
+      </div>
+      <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div class="game-screen hidden" id="gameScreen">
+      <div class="player-turn" id="playerTurn"></div>
+      <div class="instruction-text" id="instruction">Click the button to see your word</div>
+      <button id="revealBtn" onclick="revealWord()">Show My Word</button>
+      <div class="word-reveal hidden" id="wordDisplay"></div>
+      <div class="imposter-reveal hidden" id="imposterDisplay">IMPOSTER</div>
+    </div>
+
+    <div class="end-screen hidden" id="endScreen">
+      <h2 style="color: #4CAF50;">All players have seen their words!</h2>
+      <p style="font-size: 20px; margin: 30px 0;">Now discuss and find the imposter!</p>
+      <div style="background: #f0f0f0; padding: 20px; border-radius: 5px; margin: 20px 0;">
+        <p style="font-size: 18px;"><strong>Remember:</strong></p>
+        <p>5 players have the same word</p>
+        <p>1 player is the imposter</p>
+      </div>
+      <button class="new-game-btn" onclick="resetGame()">New Game</button>
+    </div>
+  </div>
+
+  <script>
+    const nepaliWords = [
+      "Dashain", "Tihar", "Marriage", "Abisha", "Abishma", "Ayush",
+      "Aaryash", "Susma", "Asmira", "Abhi", "Sudhansi", "Truck",
+      "Bed", "Amlekhgunj", "Birgunj", "Hetauda", "Kathmandu", "Nepal",
+      "Mountain", "Mobile", "iPhone", "Mamaghar", "Gundruk Dhedo",
+      "Hatti Sar", "Pokhara", "Lumbini", "Everest", "Momo", "Chowmein",
+      "Dal Bhat", "Sel Roti", "Juju Dhau", "Newari", "Sherpa", "Gurkha",
+      "Rato Machhindranath", "Pashupatinath", "Buddha", "Yeti", "Rhododendron",
+      "Chitwan", "Mustang", "Annapurna", "Terai", "Himalaya", "Thakali",
+      "Gurans", "Chitlang", "Bhaktapur", "Patan", "Boudhanath", "Swayambhunath",
+      "Rara Lake", "Phewa Lake", "Langtang", "Manaslu", "Dhaulagiri",
+      "Bagmati", "Koshi", "Gandaki", "Karnali", "Mahakali",
+      "Rickshaw", "Tempo", "Khukuri", "Dhaka Topi", "Gunyo Cholo",
+      "Sarangi", "Madal", "Bansuri", "Tungna", "Damphu",
+      "Khir", "Laddu", "Barfi", "Yomari", "Chatamari",
+      "Samosa", "Pakoda", "Aloo Chop", "Panipuri", "Chatpate",
+      "Sukuti", "Choila", "Achar", "Gundruk", "Sinki",
+      "Dhindo", "Sikarni", "Khapse", "Peda", "Rasbari",
+      "Chhyang", "Raksi", "Lassi", "Dudh", "Chiya",
+      "Himal", "Pahad", "Madhesh", "Jungle", "Khola",
+      "Gaun", "Bazar", "Chowk", "Galli", "Pol"
+    ];
+
+    const playerNames = ["Player 1", "Player 2", "Player 3", "Player 4", "Player 5", "Player 6"];
+
+    let gameState = {
+      currentPlayer: 0,
+      imposterIndex: -1,
+      mainWord: "",
+      revealed: false
+    };
+
+    function getRandomWord() {
+      return nepaliWords[Math.floor(Math.random() * nepaliWords.length)];
+    }
+
+    function startGame() {
+      // Pick random word and imposter
+      gameState.mainWord = getRandomWord();
+      gameState.imposterIndex = Math.floor(Math.random() * 6);
+      gameState.currentPlayer = 0;
+      gameState.revealed = false;
+
+      // Show game screen
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      document.getElementById('endScreen').classList.add('hidden');
+
+      updatePlayerDisplay();
+    }
+
+    function updatePlayerDisplay() {
+      document.getElementById('playerTurn').textContent = playerNames[gameState.currentPlayer];
+      document.getElementById('instruction').classList.remove('hidden');
+      document.getElementById('revealBtn').classList.remove('hidden');
+      document.getElementById('wordDisplay').classList.add('hidden');
+      document.getElementById('imposterDisplay').classList.add('hidden');
+      gameState.revealed = false;
+    }
+
+    function revealWord() {
+      if (gameState.revealed) return;
+
+      gameState.revealed = true;
+      document.getElementById('instruction').classList.add('hidden');
+      document.getElementById('revealBtn').classList.add('hidden');
+
+      const isImposter = gameState.currentPlayer === gameState.imposterIndex;
+
+      if (isImposter) {
+        document.getElementById('imposterDisplay').classList.remove('hidden');
+      } else {
+        document.getElementById('wordDisplay').textContent = gameState.mainWord;
+        document.getElementById('wordDisplay').classList.remove('hidden');
+      }
+
+      // Wait 3 seconds then move to next player
+      setTimeout(() => {
+        gameState.currentPlayer++;
+
+        if (gameState.currentPlayer >= 6) {
+          // Game over - show end screen
+          document.getElementById('gameScreen').classList.add('hidden');
+          document.getElementById('endScreen').classList.remove('hidden');
+        } else {
+          // Next player
+          updatePlayerDisplay();
+        }
+      }, 3000);
+    }
+
+    function resetGame() {
+      startGame();
+    }
+  </script>
+</body>
+
+</html>
